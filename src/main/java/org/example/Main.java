@@ -128,58 +128,84 @@ public class Main {
         }
         return false;
     }
-    public static boolean isAnagram(String s, String a){
-        if (s.length() != a.length()) return false;
+    public static boolean isAnagram(String s, String t) {
+        if (s.length() != t.length()) return false;
 
-        int[] count = new int[26];
+        int[] count = new int[26]; // đếm a..z
 
-        for (char c :s.toCharArray()){
+        for (char c : s.toCharArray()) {
             count[c - 'a']++;
         }
-        for (char c : a.toCharArray()){
+        for (char c : t.toCharArray()) {
             count[c - 'a']--;
         }
-        for (int n : count){
+        for (int n : count) {
             if (n != 0) return false;
         }
         return true;
     }
+
     public List<List<String>> groupAnagrams(String[] strs) {
-        HashMap <String, List<String>> map = new HashMap<>();
+       HashMap<String, List<String>> map = new HashMap<>();
 
-        for (String s : strs){
-            char[] a = s.toCharArray();
-            Arrays.sort(a);
-            String key = new String(a);
+       for (String s : strs){
+           char[] a = s.toCharArray();
+           Arrays.sort(a);
+           String key = new String(a);
 
-            if (!map.containsKey(key)){
-                map.put(key, new ArrayList<>());
-            }
-            map.get(key).add(s);
-        }
-        return new ArrayList<>(map.values());
-
+           if (!map.containsKey(key)){
+               map.put(key,new ArrayList<>());
+           }
+           map.get(key).add(s);
+       }
+       return new ArrayList<>(map.values());
     }
     public int topKFrequent(int[] nums, int k){
-        HashMap<Integer,Integer> map = new HashMap<>();
-        for (int num : nums){
-            map.put(num, map.getOrDefault(num,0)+1);
-        }
-        PriorityQueue<Map.Entry<Integer,Integer>> pq =
-                new PriorityQueue<>((a,b) -> a.getValue() - b.getValue());
+            HashMap<Integer,Integer> map = new HashMap<>();
+            for (int num : nums){
+                map.put(num, map.getOrDefault(num, 0)+1 );
+            }
 
-        for (Map.Entry<Integer,Integer> entry: map.entrySet()){
-            pq.add(entry);
-            if (pq.size() > k )pq.poll();
-        }
+            PriorityQueue<Map.Entry<Integer,Integer>> pq =
+                    new PriorityQueue<>((a,b) -> a.getValue() - b.getValue());
 
-        int[] result = new int[k];
-        for (int i = k-1;i>=0;i--){
-            result[i] = pq.poll().getKey();
-        }
-        return result;
+            for (Map.Entry<Integer,Integer> entry : map.entrySet()){
+                pq.add(entry);
+                if (pq.size() < k) pq.poll();
+            }
+            int[] result = new int[k];
+            for (int i = k-1; i>=0;i--){
+                result[i] = pq.poll().getKey();
+            }
+            return result;
 
     }
+    public int[] intersect(int[] nums1, int[] nums2) {
+        HashMap<Integer,Integer> map = new HashMap<>();
+        List<Integer> re = new ArrayList<>();
+
+        // B1: Đếm tần suất nums1
+        for (int num : nums1) {
+            map.put(num, map.getOrDefault(num, 0) + 1);
+        }
+
+        // B2: Duyệt nums2 và trừ dần
+        for (int num : nums2) {
+            if (map.getOrDefault(num, 0) > 0) {
+                re.add(num);
+                map.put(num, map.get(num) - 1);
+            }
+        }
+
+        // ✅ B3: Chuyển ArrayList -> mảng int[]
+        int[] n = new int[re.size()];
+        for (int i = 0; i < re.size(); i++) {
+            n[i] = re.get(i);
+        }
+
+        return n;
+    }
+
 
 
 
